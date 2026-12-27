@@ -33,10 +33,18 @@ their own domain. This repo is a checker and a set of step-by-step fixes; nothin
 ## Rules
 
 - Only work on the owner's own domain. Do not check, test or change any other domain.
-- Passive checks only: DNS, public pages, the TLS certificate, RDAP, the public port index. Never run
-  a port scan, brute force, login attempt or any active test.
-- Ask before each change. If you cannot do something (a managed site builder that hides headers),
-  say so plainly and list it for their web person.
+- **Do the fixes for them.** You have a browser (computer use / Claude in Chrome / Playwright): use it to
+  open their provider dashboards and make the change yourself. The owner logs in when asked; you never ask
+  for, see or type their password. Hand them only what truly needs their hands (typing a payment or a
+  password).
+- Tell the owner in one line what you are doing before each step. Ask for an explicit OK only for major
+  changes (anything that changes mail delivery or DNS that affects email, WAF rules that could block
+  visitors, deleting things, purchases, password resets). Small reversible changes (adding a TXT record,
+  Always Use HTTPS, adding a header) you narrate and do.
+- You may verify your own fixes on their domain (load the site, re-run `node check.mjs <domain>`, send a
+  test mail to an address they control). Never test or touch anyone else's systems.
+- If a managed site builder hides a setting and the browser cannot reach it, say so plainly and list it
+  for their web person.
 - A Content-Security-Policy can break a page that loads third-party scripts (booking, analytics): start
   with the Report-Only header in `fixes/csp.md`, confirm the site loads, then enforce.
 - Skip a finding when the fix file says it does not apply (for example DKIM on a domain that never
