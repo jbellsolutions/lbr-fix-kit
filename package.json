@@ -1,0 +1,8 @@
+{
+  "name": "lbr-fix-kit",
+  "private": true,
+  "type": "module",
+  "description": "Let's Be Real Cyber - guided self-install fix kit for a website's public-surface gaps",
+  "scripts": { "check": "node check.mjs" },
+  "engines": { "node": ">=18" }
+}
