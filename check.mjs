@@ -171,6 +171,37 @@ if (exp) {
   else add('domain-expiry', 'DNS and domain', 'Domain registration expiry', 'pass', `Registered until ${exp.slice(0, 10)}.`);
 } else add('domain-expiry', 'DNS and domain', 'Domain registration expiry', 'info', 'Expiry date not read (RDAP gave no date).');
 
+// Everyday hacks: cookie flags, lookalike domains
+const setCookies = httpsHome.ok && typeof httpsHome.headers.getSetCookie === 'function' ? httpsHome.headers.getSetCookie() : [];
+const cook = setCookies.map((c) => {
+  const lower = String(c).toLowerCase();
+  return { name: String(c).split('=')[0].trim(), secure: /;\s*secure\b/.test(lower), httpOnly: /;\s*httponly\b/.test(lower), sameSite: (/;\s*samesite=([a-z]+)/i.exec(c) || [])[1] || null };
+});
+if (!cook.length) add('cookie-flags', 'Everyday hacks', 'Session cookie flags', 'pass', 'No cookies set on the homepage.');
+else {
+  const noSecure = cook.filter((c) => !c.secure).map((c) => c.name);
+  const noHttp = cook.filter((c) => !c.httpOnly).map((c) => c.name);
+  const weakSite = cook.filter((c) => !c.sameSite || /^none$/i.test(c.sameSite)).map((c) => c.name);
+  if (noSecure.length) add('cookie-flags', 'Everyday hacks', 'Session cookie flags', 'fail', `${noSecure.length} of ${cook.length} cookie(s) missing Secure (${noSecure.slice(0, 4).join(', ')}).`, 'medium');
+  else if (noHttp.length || weakSite.length) add('cookie-flags', 'Everyday hacks', 'Session cookie flags', 'warn', `${[...new Set([...noHttp, ...weakSite])].slice(0, 4).join(', ')}: missing HttpOnly or SameSite.`, 'low');
+  else add('cookie-flags', 'Everyday hacks', 'Session cookie flags', 'pass', `${cook.length} cookie(s), all Secure + HttpOnly + SameSite.`);
+}
+const sld = domain.split('.')[0]; const tld = domain.split('.').slice(1).join('.');
+const lookSet = new Set();
+for (const t of ['net', 'org', 'co', 'io', 'us', 'info', 'biz', 'online', 'site', 'shop', 'com']) if (t !== tld) lookSet.add(`${sld}.${t}`);
+for (const pre of ['get', 'my', 'the']) lookSet.add(`${pre}${sld}.${tld}`);
+for (const suf of ['-online', '-login', '-support', '-secure', '-inc', '-official', '1', 's']) lookSet.add(`${sld}${suf}.${tld}`);
+for (let i = 0; i < sld.length; i++) {
+  if (sld.length > 3) lookSet.add(sld.slice(0, i) + sld.slice(i + 1) + '.' + tld);
+  lookSet.add(sld.slice(0, i) + sld[i] + sld[i] + sld.slice(i + 1) + '.' + tld);
+  if (i < sld.length - 1) lookSet.add(sld.slice(0, i) + sld[i + 1] + sld[i] + sld.slice(i + 2) + '.' + tld);
+}
+lookSet.delete(domain);
+const lookList = [...lookSet].slice(0, 48);
+const lookHits = (await Promise.all(lookList.map(async (c) => ((await doh(c, 'A')).length ? c : null)))).filter(Boolean);
+if (lookHits.length) add('lookalike', 'Everyday hacks', 'Lookalike domains registered', 'fail', `${lookHits.length} lookalike domain(s) registered: ${lookHits.slice(0, 4).join(', ')}.`, 'medium');
+else add('lookalike', 'Everyday hacks', 'Lookalike domains registered', 'pass', `None of the ${lookList.length} lookalike domains checked are registered.`);
+
 // Exposure (public index only)
 const RISKY = new Set([3389, 5900, 5985, 5986, 22, 23, 21, 445, 139, 1433, 1521, 3306, 5432, 6379, 27017, 9200, 2375, 2376, 10250]);
 const riskyPorts = ports.filter((p) => RISKY.has(p));

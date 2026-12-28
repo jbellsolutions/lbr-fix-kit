@@ -54,7 +54,8 @@ their own domain. This repo is a checker and a set of step-by-step fixes; nothin
 
 `fixes/<id>.md`: `dmarc`, `dmarc-rua`, `spf`, `dkim`, `mta-sts`, `tls-rpt`, `https`, `https-redirect`,
 `hsts`, `csp`, `x-frame-options`, `x-content-type-options`, `referrer-policy`, `permissions-policy`,
-`server-header`, `wp-login`, `security-txt`, `dnssec`, `caa`, `domain-expiry`, `ports`, `breach`.
+`server-header`, `wp-login`, `security-txt`, `dnssec`, `caa`, `domain-expiry`, `ports`, `breach`,
+`cookie-flags`, `lookalike`.
 
 ## Optional: the full report
 
