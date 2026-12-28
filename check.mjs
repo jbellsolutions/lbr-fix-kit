@@ -173,11 +173,12 @@ if (exp) {
 
 // Everyday hacks: cookie flags, lookalike domains
 const setCookies = httpsHome.ok && typeof httpsHome.headers.getSetCookie === 'function' ? httpsHome.headers.getSetCookie() : [];
-const cook = setCookies.map((c) => {
+const allCook = setCookies.map((c) => {
   const lower = String(c).toLowerCase();
   return { name: String(c).split('=')[0].trim(), secure: /;\s*secure\b/.test(lower), httpOnly: /;\s*httponly\b/.test(lower), sameSite: (/;\s*samesite=([a-z]+)/i.exec(c) || [])[1] || null };
 });
-if (!cook.length) add('cookie-flags', 'Everyday hacks', 'Session cookie flags', 'pass', 'No cookies set on the homepage.');
+const cook = allCook.filter((c) => !/^__cf/i.test(c.name));
+if (!cook.length) add('cookie-flags', 'Everyday hacks', 'Session cookie flags', 'pass', 'No cookies of your own on the homepage.');
 else {
   const noSecure = cook.filter((c) => !c.secure).map((c) => c.name);
   const noHttp = cook.filter((c) => !c.httpOnly).map((c) => c.name);
@@ -199,7 +200,7 @@ for (let i = 0; i < sld.length; i++) {
 lookSet.delete(domain);
 const lookList = [...lookSet].slice(0, 48);
 const lookHits = (await Promise.all(lookList.map(async (c) => ((await doh(c, 'A')).length ? c : null)))).filter(Boolean);
-if (lookHits.length) add('lookalike', 'Everyday hacks', 'Lookalike domains registered', 'fail', `${lookHits.length} lookalike domain(s) registered: ${lookHits.slice(0, 4).join(', ')}.`, 'medium');
+if (lookHits.length) add('lookalike', 'Everyday hacks', 'Lookalike domains registered', 'fail', `${lookHits.length} lookalike domain(s) resolve to a site: ${lookHits.slice(0, 4).join(', ')}. Find out who owns them.`, 'medium');
 else add('lookalike', 'Everyday hacks', 'Lookalike domains registered', 'pass', `None of the ${lookList.length} lookalike domains checked are registered.`);
 
 // Exposure (public index only)
